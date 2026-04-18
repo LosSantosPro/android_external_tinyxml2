@@ -51,6 +51,16 @@ cc_library {
 
     shared_libs: ["liblog"],
 
+    // MTK vendor blobs (libpowerhal.so, pq_aidl-impl.so, etc.) were built
+    // against an A15 libtinyxml2 without cross-DSO CFI metadata.  When the
+    // A16 AOSP version is loaded into the same process, the CFI shadow
+    // check fires on every call-back across the DSO boundary → SIGSEGV in
+    // __cfi_slowpath.  Disabling CFI globally on this XML parser library
+    // is the simplest fix; it is not in any security-critical path.
+    sanitize: {
+        cfi: false,
+    },
+
     target: {
         android: {
             cflags: [
